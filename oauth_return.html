@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>FA Mobile – Google Auth</title>
+<style>
+    body {
+        font-family: sans-serif;
+        padding: 20px;
+        background: #f3f3f3;
+    }
+    #box {
+        background: white;
+        padding: 20px;
+        border-radius: 12px;
+        box-shadow: 0 3px 10px rgba(0,0,0,0.15);
+    }
+    input {
+        width: 100%;
+        padding: 10px;
+        font-size: 1rem;
+        margin-top: 10px;
+    }
+    .copy {
+        background: #3366ff;
+        color: white;
+        padding: 8px 14px;
+        border-radius: 6px;
+        display: inline-block;
+        margin-top: 12px;
+    }
+</style>
+</head>
+<body>
+
+<div id="box">
+    <h2>FA Mobile – Código recibido</h2>
+    <p>Copiá este código y pegalo en la app FA Mobile:</p>
+    <input id="codeField" readonly>
+
+    <div class="copy" onclick="copyCode()">📋 Copiar</div>
+</div>
+
+<script>
+    // Extraer ?code= de la URL
+    const params = new URLSearchParams(location.search);
+    const code = params.get("code") || "";
+    const field = document.getElementById("codeField");
+    field.value = code;
+
+    // Copiado automático
+    if (code) navigator.clipboard.writeText(code);
+
+    function copyCode() {
+        navigator.clipboard.writeText(code);
+        alert("Código copiado ✔");
+    }
+</script>
+
+</body>
+</html>
