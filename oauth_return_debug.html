@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>FA Mobile – Debug OAuth</title>
+<style>
+    body {
+        font-family: monospace;
+        padding: 20px;
+        background: #222;
+        color: #eee;
+    }
+    #logBox {
+        background: #111;
+        border-radius: 8px;
+        padding: 15px;
+        white-space: pre-wrap;
+        font-size: 0.9rem;
+        line-height: 1.4rem;
+        max-height: 80vh;
+        overflow-y: auto;
+        box-shadow: 0 0 8px rgba(0,0,0,0.5);
+    }
+    h2 { margin-bottom: 10px; }
+</style>
+</head>
+<body>
+
+<h2>FA Mobile – DEBUG MODE (OAuth PKCE)</h2>
+
+<div id="logBox">Iniciando…</div>
+
+<script type="module" src="./utils/gdrive.js"></script>
+
+<script type="module">
+    import { handleOAuthRedirect } from "./utils/gdrive.js";
+
+    const box = document.getElementById("logBox");
+
+    function log(msg) {
+        console.log(msg);
+        box.textContent += "\n" + msg;
+    }
+
+    log("➡ URL completa: " + window.location.href);
+
+    const params = new URLSearchParams(location.search);
+    const code = params.get("code");
+    const error = params.get("error");
+
+    log("➡ Parámetros recibidos:");
+    log("   code  = " + code);
+    log("   error = " + error);
+
+    if (error) {
+        log("❌ Google devolvió un error: " + error);
+    }
+
+    log("➡ Ejecutando handleOAuthRedirect()…");
+
+    // Hook interno para logs
+    const originalFetch = window.fetch;
+    window.fetch = async (...args) => {
+        log("🔵 FETCH → " + args[0]);
+        const res = await originalFetch(...args);
+        log("   ↳ status " + res.status);
+        return res;
+    };
+
+    (async () => {
+        try {
+            await handleOAuthRedirect();
+            log("✔ handleOAuthRedirect() finalizado");
+        } catch (e) {
+            log("🔥 EXCEPCIÓN: " + e.message);
+            console.error(e);
+        }
+    })();
+</script>
+
+</body>
+</html>
